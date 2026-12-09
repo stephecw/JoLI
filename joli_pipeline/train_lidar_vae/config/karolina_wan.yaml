@@ -1,0 +1,53 @@
+# Karolina (1 node = 8x A100 40GB, offline) — LiDAR range-image VAE fine-tuned from the Wan2.1 VAE,
+# for the Wan2.1-1.3B dual-branch run (user decision 2026-10-05: "nouveau VAE LiDAR depuis Wan").
+# Same recipe as the LTX v2 VAE that produced the reference run's LiDAR latents (karolina_v2.yaml:
+# nuScenes only, circular azimuth padding, masked L1 + BCE(pos_weight 0.38) + KL 1e-6, lr 5e-5 cosine,
+# 1000 warmup, 9000 steps, effective batch 32), with the Wan-forced changes:
+#   * backbone wan, official Wan2.1 VAE as the start point ($WAN_CKPT_DIR/Wan2.1_VAE.pth);
+#   * range image 64x1024 (32 beams repeated x2, nearest) instead of 256x1024: the Wan VAE is x8
+#     spatial (LTX x32), 64 rows -> 8 latent rows -> 4 token rows; capacity per clip ~ the LTX v2 one;
+#   * no gradient checkpointing (unsupported by diffusers' AutoencoderKLWan) and no torch.compile
+#     (chunked causal encode/decode with a mutable feature cache);
+#   * batch 1 x gas 4 (2 x 2 does not fit, smoke 5144054);
+#   * 17-frame random windows (see num_frames below).
+# Decode ALWAYS through src.wan_utils (wan_decode_raw: no [-1,1] clamp on the validity logit).
+run_name: lidar_vae_kar_wan_circ
+backbone: wan
+model_id: wan2.1
+circular_width: true
+range_images_subdir: lidar_range_images
+# 17-frame RANDOM windows of the 57-frame clips (4n+1): the only length that fits a 40 GB A100 without
+# gradient checkpointing (smokes 5144040/5144054: 57 and 33 frames OOM at batch 1, 17 x batch 2 OOM;
+# 17 x batch 1 = 28.5 GB, 4.3 s/step -> ~11 h for 9000 steps). The LTX v2 VAE trained on full 57-frame
+# clips: DEVIATION, approved by the user 2026-10-05. The causal Wan VAE still encodes the full 57 frames chunk
+# by chunk (1 + 4k) at precompute time.
+num_frames: 17
+height: 64
+width: 1024
+min_range: 1.0
+range_clip_max: 80.0
+sentinel: -1.0
+lambda_range: 1.0
+lambda_intensity: 1.0
+lambda_validity: 1.0
+pos_weight: 0.38
+kl_weight: 0.000001
+dense_l1: false
+batch_size: 1
+gradient_accumulation_steps: 4
+lr: 0.00005
+weight_decay: 0.0
+steps: 9000
+warmup: 1000
+grad_clip: 1.0
+no_grad_checkpointing: true
+compile: false
+mixed_precision: bf16
+num_workers: 6
+log_interval: 10
+val_interval: 2000
+ckpt_interval: 1000
+val_max_clips: 100
+wandb_project: joli_pipeline-lidar-vae
+wandb_mode: offline
+seed: 0

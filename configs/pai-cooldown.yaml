@@ -1,0 +1,187 @@
+acceleration:
+  allow_tf32: true
+  compilation_mode: reduce-overhead
+  compile_with_inductor: false
+  deepspeed_zero_stage: 1
+  load_text_encoder_in_8bit: false
+  mixed_precision_mode: bf16
+  quantization: null
+checkpoints:
+  interval: null
+  keep_last_n: -1
+  steps:
+  - 151000
+  - 152000
+  - 153000
+  - 154000
+  - 155000
+  - 156000
+conditioning:
+  cfg_uncond_drop_text: false
+  cfg_uncond_p: 0.2
+  cfg_uncond_prompt: ''
+  dual_inject_rabeam: false
+  dual_inject_raxel: true
+  dual_rabeam_latents_dir: rabeam_latents_vae_v2
+  dual_raxel_latents_dir: raxel_latents_s50
+  dual_regime_probs:
+    independent: 0.1
+    joint: 0.3
+    lidar_clean: 0.3
+    rgb_clean: 0.3
+  first_frame_conditioning_p: 0.5
+  lidar_branch_drop_p: 0.0
+  lidar_drop_p: 0.0
+  lidar_loss_coeff: 0.5
+  lidar_noise: false
+  lidar_range_latents_dir: lidar_range_latents_vae_v2_mix
+  modality_drop_mode: cross_attn_identity
+  mode: joint_rgb_lidar
+  raxel_drop_p: 0.1
+  raxel_loss_coeff: 0.5
+  raxel_ucg_rate: 0.15
+  ray_geom_lidar_dir: ray_geom_lidar
+  ray_geom_rgb_dir: ray_geom_rgb
+  reference_latents_dir: ref_latents
+  regime_probs:
+    independent: 0.1
+    joint: 0.3
+    raxel_clean: 0.3
+    video_clean: 0.3
+  rgb_drop_p: 0.0
+data:
+  cameras:
+  - front
+  - left
+  - backleft
+  - back
+  - backright
+  - right
+  class_balanced_sampling: false
+  class_labels_json: null
+  class_sampling_weights: null
+  multi_cam: false
+  num_dataloader_workers: 8
+  persistent_workers: true
+  prefetch_factor: 4
+  preprocessed_data_root:
+  - ./pai_ncore_subset10x/ncore/train/.precomputed
+  - ./pai_ncore_subset10x/physicalai/train/.precomputed
+  - ./pai_ncore_subset10x/physicalai_balanced/train/.precomputed
+  raxel_latents_dir: null
+  ray_geom_rgb_dir: null
+  resume_continues_sample_order: true
+flow_matching:
+  timestep_sampling_mode: shifted_logit_normal
+  timestep_sampling_params: {}
+hub:
+  hub_model_id: null
+  push_to_hub: false
+lora:
+  alpha: 512
+  dropout: 0.0
+  rank: 512
+  target_modules:
+  - to_k
+  - to_q
+  - to_v
+  - to_out.0
+  - ff.net.2
+model:
+  camera_sector_cross_attn: false
+  dual_branch_cross_attn_gate: false
+  dual_branch_cross_attn_ray_rope: false
+  dual_branch_cross_attn_rope: false
+  dual_branch_drop_rgb_cross_attn: false
+  dual_branch_qk_norm: false
+  dual_branch_ray_rope_theta_dir: 10000.0
+  dual_branch_rgb_lidar: true
+  dual_branch_tie_frozen_base: true
+  inter_cam_rre_geom_dim: null
+  lidar_cross_attn_front_local_time: false
+  lidar_inter_cam_neighbors: 1
+  lidar_latent_width: 32
+  lidar_other_views_downsample: 1
+  load_checkpoint: ./outputs/joint_rgb_lidar_vae_v2_pai_ncore_subset10x_ema_constlr3e5/checkpoints/lora_weights_step_150000.safetensors
+  load_checkpoint_new_inter_cam: false
+  model_source: LTXV_2B_0.9.6_DEV
+  multi_cam_lidar: false
+  multi_cam_rgb: false
+  num_cameras: 1
+  num_cameras_lidar: 1
+  raxel_dim: 128
+  raxel_hidden_multiplier: 1
+  raxel_mode: pre_residual
+  raxel_shared_dim: 768
+  resume_from_step: 150000
+  rgb_inter_cam_neighbors: null
+  rre_geom_dim: null
+  training_mode: lora
+optimization:
+  batch_size: 2
+  ema_checkpoint_steps:
+  - 152000
+  - 154000
+  - 156000
+  ema_decay: 0.999
+  ema_enabled: true
+  ema_ramp: true
+  ema_shard: true
+  ema_start_step: 1000
+  ema_verify_replicated: true
+  enable_gradient_checkpointing: true
+  fused_optimizer: true
+  gradient_accumulation_steps: 2
+  learning_rate: 3.0e-05
+  lr_schedule_steps: null
+  lr_warmup_steps: 1000
+  max_grad_norm: 1.0
+  optimizer_type: adamw
+  scheduler_params:
+    decay_start_step: 150000
+    end_factor: 0.0
+  scheduler_type: trapezoid
+  steps: 156000
+output_dir: ./outputs/joint_rgb_lidar_vae_v2_pai_ncore_subset10x_ema_cooldown6k_from150000
+seed: 42
+validation:
+  fps: 12
+  guidance_scale: 1.5
+  images: null
+  inference_steps: 50
+  interval: null
+  negative_prompt: worst quality, inconsistent motion, blurry, jittery, distorted
+  prompts:
+  - the ego-vehicle is driving forward at a moderate speed on an urban street.
+  reference_videos: null
+  seed: 42
+  skip_initial_validation: false
+  video_dims:
+  - 768
+  - 448
+  - 57
+  videos_per_prompt: 1
+wandb:
+  enabled: false
+  entity: null
+  log_validation_videos: false
+  project: joli_pipeline
+  tags:
+  - physicalai
+  - ncore
+  - driving
+  - 2B
+  - dual_branch
+  - rgb_lidar
+  - ucpe
+  - vae_v2
+  - vae_mix
+  - cfg_cadrop
+  - subset10x
+  - cooldown
+  - trapezoid
+  - lr3e-5
+  - ema
+  - 6k
+  - from150000
+  - ext150k

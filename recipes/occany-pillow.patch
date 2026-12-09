@@ -1,0 +1,22 @@
+diff --git a/occany/model/model_sam2.py b/occany/model/model_sam2.py
+index d905b871b2fa982ba4e667bb45c89c10f3246a7d..e819b6d6312ef546afd864d156044f9ab5475548 100644
+--- a/occany/model/model_sam2.py
++++ b/occany/model/model_sam2.py
+@@ -518,7 +518,7 @@ class SAM2ImagePredictorOccany(SAM2ImagePredictor):
+     @torch.no_grad()
+     def get_image_features_with_pos_enc(
+         self,
+-        image: Union[np.ndarray, Image],
++        image: Union[np.ndarray, Image.Image],
+     ) -> None:
+         """
+         Calculates the image embeddings for the provided image, allowing
+@@ -534,7 +534,7 @@ class SAM2ImagePredictorOccany(SAM2ImagePredictor):
+         if isinstance(image, np.ndarray):
+             logging.info("For numpy array image, we assume (HxWxC) format")
+             self._orig_hw = [image.shape[:2]]
+-        elif isinstance(image, Image):
++        elif isinstance(image, Image.Image):
+             w, h = image.size
+             self._orig_hw = [(h, w)]
+         else:

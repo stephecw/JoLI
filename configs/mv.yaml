@@ -1,0 +1,137 @@
+model:
+  model_source: LTXV_2B_0.9.6_DEV
+  training_mode: lora
+  load_checkpoint: ./outputs/nuscenes_lora_2b_joint_rgb_lidar_vae_v2_cfg_cadrop/checkpoints/lora_weights_step_30000.safetensors
+  resume_from_step: 0
+  load_checkpoint_new_inter_cam: true
+  dual_branch_rgb_lidar: true
+  rre_geom_dim: null
+  multi_cam_rgb: true
+  num_cameras: 6
+  rgb_inter_cam_time_radius: 1
+  rgb_inter_cam_gate_init: 0.05
+  rgb_inter_cam_neighbors: 1
+  camera_sector_cross_attn: false
+  inter_cam_rre_geom_dim: null
+  raxel_dim: 128
+  raxel_shared_dim: 768
+lora:
+  rank: 512
+  alpha: 512
+  dropout: 0.0
+  target_modules:
+  - to_k
+  - to_q
+  - to_v
+  - to_out.0
+  - ff.net.2
+conditioning:
+  mode: joint_rgb_lidar
+  lidar_range_latents_dir: lidar_range_latents_vae_v2
+  ray_geom_rgb_dir: ray_geom_rgb
+  ray_geom_lidar_dir: ray_geom_lidar
+  dual_inject_raxel: true
+  dual_raxel_latents_dir: raxel_latents_s50
+  lidar_loss_coeff: 0.5
+  rgb_drop_p: 0.0
+  lidar_drop_p: 0.0
+  cfg_uncond_p: 0.2
+  cfg_uncond_drop_text: false
+  modality_drop_mode: cross_attn_identity
+  first_frame_conditioning_p: 0.5
+  dual_regime_probs:
+    rgb_clean: 0.3
+    lidar_clean: 0.3
+    joint: 0.3
+    independent: 0.1
+optimization:
+  lr_warmup_steps: 200
+  learning_rate: 5e-5
+  steps: 10000
+  batch_size: 1
+  gradient_accumulation_steps: 4
+  max_grad_norm: 1.0
+  optimizer_type: adamw
+  fused_optimizer: true
+  scheduler_type: linear
+  scheduler_params: {}
+  enable_gradient_checkpointing: true
+acceleration:
+  mixed_precision_mode: bf16
+  quantization: null
+  load_text_encoder_in_8bit: false
+  compile_with_inductor: false
+  compilation_mode: reduce-overhead
+  allow_tf32: true
+  deepspeed_zero_stage: 2
+data:
+  preprocessed_data_root: ./nuscenes_clips_ring/train/.precomputed
+  multi_cam: true
+  cameras:
+  - front
+  - left
+  - backleft
+  - back
+  - backright
+  - right
+  num_dataloader_workers: 8
+  persistent_workers: true
+  prefetch_factor: 4
+validation:
+  prompts:
+  - the ego-vehicle is driving forward at a moderate speed on an urban street.
+  negative_prompt: worst quality, inconsistent motion, blurry, jittery, distorted
+  video_dims:
+  - 768
+  - 448
+  - 57
+  fps: 12
+  seed: 42
+  inference_steps: 50
+  interval: null
+  videos_per_prompt: 1
+  guidance_scale: 1.5
+checkpoints:
+  interval: null
+  steps:
+  - 1000
+  - 2000
+  - 3000
+  - 4000
+  - 5000
+  - 6000
+  - 7000
+  - 8000
+  - 9000
+  - 10000
+  keep_last_n: -1
+flow_matching:
+  timestep_sampling_mode: shifted_logit_normal
+  timestep_sampling_params: {}
+hub:
+  push_to_hub: false
+  hub_model_id: null
+wandb:
+  enabled: false
+  project: joli_pipeline
+  entity: null
+  tags:
+  - nuscenes
+  - driving
+  - 2B
+  - dual_branch
+  - rgb_lidar
+  - ucpe
+  - 10k
+  - warm_start
+  - vae_v2
+  - ring6
+  - multi_cam
+  - ring6_local
+  - cfg_cadrop
+  - from_cfg_cadrop_30k
+  - intercam_t1
+  - gate_init_005
+  log_validation_videos: false
+seed: 42
+output_dir: ./outputs/nuscenes_lora_2b_joint_rgb_lidar_vae_v2_ring6_local_ft_t1_g005

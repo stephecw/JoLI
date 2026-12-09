@@ -1,0 +1,48 @@
+# JoLI-PAI LiDAR VAE on the mixed PhysicalAI and NCore training manifest.
+run_name: lidar_vae_kar_v2_circ_mix
+model_id: Lightricks/LTX-Video-0.9.5   # loaded from $HF_HOME cache (offline) — pre-warm it
+
+# --- v2: circular azimuth convolution -----------------------------------------------------
+circular_width: true
+
+# --- data (PIXEL range images; paths come from the .sh, pointed at $SCRATCH/lidar_vae_mix) ---
+range_images_subdir: lidar_range_images
+num_frames: 57
+height: 256
+width: 1024
+min_range: 1.0
+range_clip_max: 80.0
+sentinel: -1.0
+
+# --- loss ---
+lambda_range: 1.0
+lambda_intensity: 1.0
+lambda_validity: 1.0
+pos_weight: 0.38
+kl_weight: 0.000001       # 1e-6
+dense_l1: false
+
+# --- optim (8× A100 40GB) ---
+batch_size: 1
+gradient_accumulation_steps: 4
+lr: 0.00003
+weight_decay: 0.0
+steps: 15000
+warmup: 1000
+grad_clip: 1.0
+no_grad_checkpointing: false
+compile: true
+compile_mode: default
+mixed_precision: bf16
+
+# --- loop ---
+num_workers: 6
+log_interval: 1
+val_interval: 2000
+ckpt_interval: 3000
+val_max_clips: 100
+
+# --- logging (Karolina compute nodes are offline) ---
+wandb_project: joli_pipeline-lidar-vae
+wandb_mode: offline
+seed: 0

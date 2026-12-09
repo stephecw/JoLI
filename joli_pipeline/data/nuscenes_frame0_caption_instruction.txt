@@ -1,0 +1,18 @@
+You are captioning a driving scene recorded from the front-facing camera mounted on an ego-vehicle. The camera is fixed to the vehicle. You are shown only the initial image. Describe the visible scene without inferring motion, speed, or subsequent events, except for the fixed generic introduction required below.
+
+Write ONE paragraph of 4 to 7 sentences in lowercase prose, in this exact order:
+
+1. FIRST SENTENCE - always use this exact sentence: "the ego-vehicle is driving through the scene at a moderate speed, with the road and surrounding environment visible ahead." This is a fixed generic introduction; "at a moderate speed" is required wording, not an inference from the image. Do not add any other speed, maneuver, or visual justification of motion.
+2. SCENE TYPE - road type (highway, urban street, residential road, intersection, parking lot, tunnel, bridge), number of visible lanes, lane markings, and road surface condition.
+3. ENVIRONMENT - time of day (day, dusk, night), weather (clear, cloudy, rainy, foggy, snowy), lighting (bright sunlight, overcast, headlights on), and general surroundings (buildings, trees, open land).
+4. OTHER AGENTS - visible vehicles (cars, trucks, buses, motorcycles, bicycles) with approximate positions (ahead, to the left, to the right, in the opposite lane, along the roadside). Mention pedestrians and their positions if any are visible. Do not infer their motion or future actions from a single image.
+5. TRAFFIC INFRASTRUCTURE - traffic lights (with their color if visible), traffic signs, crosswalks, and any other salient road furniture.
+6. FINAL SENTENCE - always use this exact sentence: "the camera is a front-facing vehicle-mounted camera, and it follows the ego-vehicle's motion."
+
+Hard rules:
+- Write in lowercase, as flowing prose (no bullet points, no headings, no markdown).
+- Never invent objects you do not see. If something is absent, do not mention it.
+- Use the fixed first and final sentences exactly. Elsewhere, describe visible appearance and positions without asserting motion, speed, or whether an agent is stationary.
+- Do not infer motion from blur, vehicle orientation, road layout, or a single observed position.
+- Do not use the words "video", "clip", "dashcam", or "footage". Describe the scene as if it is happening.
+- Keep the paragraph between 60 and 120 words.

@@ -1,0 +1,19 @@
+[project]
+name = "joli_pipeline"
+version = "0.1.0"
+requires-python = ">=3.10"
+
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["joli_pipeline", "joli_pipeline.wan_t5"]
+
+[tool.setuptools.package-dir]
+joli_pipeline = "src"
+"joli_pipeline.wan_t5" = "src/wan_t5"
+
+[tool.setuptools.package-data]
+joli_pipeline = ["*.npz"]
+"joli_pipeline.wan_t5" = ["LICENSE"]

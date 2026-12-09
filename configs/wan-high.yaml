@@ -1,0 +1,126 @@
+model:
+  backbone: wan2.1_t2v_1.3b
+  wan_ckpt_dir: ./ckpts/wan_models/Wan2.1-T2V-1.3B
+  model_source: LTXV_2B_0.9.6_DEV
+  training_mode: lora
+  load_checkpoint: outputs/nuscenes_lora_wan13b_joint_rgb_lidar_cfg_cadrop/checkpoints/lora_weights_step_25000.safetensors
+  resume_from_step: 25000
+  dual_branch_rgb_lidar: true
+  rre_geom_dim: null
+  raxel_dim: 64
+  raxel_shared_dim: 768
+lora:
+  rank: 512
+  alpha: 512
+  dropout: 0.0
+  target_modules:
+  - to_k
+  - to_q
+  - to_v
+  - to_out.0
+  - ffn.net.2
+conditioning:
+  mode: joint_rgb_lidar
+  latents_dir: latents_wan_768x448
+  conditions_dir: conditions_umt5
+  lidar_range_latents_dir: lidar_range_latents_wan
+  ray_geom_rgb_dir: ray_geom_rgb_wan_768x448
+  ray_geom_lidar_dir: ray_geom_lidar_wan
+  dual_inject_raxel: true
+  dual_raxel_latents_dir: raxel_latents_wan_s50_768x448
+  lidar_loss_coeff: 0.5
+  rgb_drop_p: 0.0
+  lidar_drop_p: 0.0
+  cfg_uncond_p: 0.2
+  cfg_uncond_drop_text: false
+  modality_drop_mode: cross_attn_identity
+  first_frame_conditioning_p: 0.5
+  dual_regime_probs:
+    rgb_clean: 0.3
+    lidar_clean: 0.3
+    joint: 0.3
+    independent: 0.1
+optimization:
+  lr_warmup_steps: 1000
+  learning_rate: 1e-4
+  steps: 30000
+  lr_schedule_steps: 30000
+  batch_size: 2
+  gradient_accumulation_steps: 2
+  max_grad_norm: 1.0
+  optimizer_type: adamw
+  fused_optimizer: true
+  scheduler_type: trapezoid
+  scheduler_params:
+    decay_start_step: 25000
+    end_factor: 0.0
+  enable_gradient_checkpointing: true
+acceleration:
+  mixed_precision_mode: bf16
+  quantization: null
+  load_text_encoder_in_8bit: false
+  compile_with_inductor: false
+  compilation_mode: reduce-overhead
+  allow_tf32: true
+  deepspeed_zero_stage: 1
+data:
+  preprocessed_data_root: ./nuscenes_clips/train/.precomputed
+  num_dataloader_workers: 8
+  persistent_workers: true
+  prefetch_factor: 4
+validation:
+  prompts:
+  - the ego-vehicle is driving forward at a moderate speed on an urban street.
+  negative_prompt: worst quality, inconsistent motion, blurry, jittery, distorted
+  video_dims:
+  - 768
+  - 448
+  - 57
+  fps: 12
+  seed: 42
+  inference_steps: 50
+  interval: null
+  videos_per_prompt: 1
+  guidance_scale: 1.5
+checkpoints:
+  interval: null
+  steps:
+  - 25500
+  - 26000
+  - 26500
+  - 27000
+  - 27500
+  - 28000
+  - 28500
+  - 29000
+  - 29500
+  - 30000
+  keep_last_n: -1
+flow_matching:
+  timestep_sampling_mode: fixed_logit_normal
+  timestep_sampling_params:
+    mean: 1.546
+    lidar_mean: 1.317
+    std: 1.0
+hub:
+  push_to_hub: false
+  hub_model_id: null
+wandb:
+  enabled: false
+  project: joli_pipeline
+  entity: null
+  tags:
+  - nuscenes
+  - driving
+  - wan2.1
+  - 1.3B
+  - dual_branch
+  - rgb_lidar
+  - ucpe
+  - cfg_cadrop
+  - progressive_res
+  - wsd
+  - phase2_768x448
+  log_validation_videos: false
+seed: 42
+output_dir: ./outputs/nuscenes_lora_wan13b_joint_rgb_lidar_cfg_cadrop
