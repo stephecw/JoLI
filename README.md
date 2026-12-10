@@ -15,7 +15,7 @@ Driving world models have made significant progress in generating realistic futu
 
 ## Model weights
 
-Hugging Face release pending. Use [local checkpoints](REPRODUCTION.md#model-weights) for now.
+The four JoLI checkpoints and their LiDAR VAEs are hosted on [Hugging Face](https://huggingface.co/stephecw/JoLI). The model repository is currently private. See the [download instructions](REPRODUCTION.md#model-weights) to load a specific variant.
 
 ## Training
 

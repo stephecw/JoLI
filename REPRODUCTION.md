@@ -28,7 +28,36 @@ python joli_pipeline/scripts/generate_val_dual_wan.py --self_check
 
 ## Model weights
 
-JoLI checkpoints will be distributed through Hugging Face. The model repository ID and revisions are pending. To generate now, use a local training checkpoint. Each variant needs the matching LoRA and dual-branch modules from the same training step, the backbone and the fine-tuned LiDAR VAE for that variant. Keep the VAE configuration, weights and circular-padding marker together. Wan uses the original Wan2.1-T2V-1.3B checkpoint layout. The LTX model loader resolves the pretrained LTX components by version.
+The [JoLI model repository](https://huggingface.co/stephecw/JoLI) contains the LoRA weights, dual-branch modules and fine-tuned LiDAR VAEs used in the paper. The repository is currently private. Sign in with a Hugging Face account that has read access:
+
+```bash
+hf auth login
+```
+
+Choose one row and set `MODEL`, `STEP` and `VAE` to the values shown.
+
+| Variant | `MODEL` | `STEP` | `VAE` |
+| --- | --- | ---: | --- |
+| JoLI-LTX | `ltx` | 30000 | `ltx-mv` |
+| JoLI-PAI | `pai` | 156000 | `pai` |
+| JoLI-Wan | `wan` | 30000 | `wan` |
+| JoLI-MV | `mv` | 10000 | `ltx-mv` |
+
+For example, to download JoLI-LTX and set the paths used in the generation recipes:
+
+```bash
+MODEL=ltx
+STEP=30000
+VAE=ltx-mv
+WEIGHTS="$PWD/checkpoints/JoLI"
+hf download stephecw/JoLI --revision 6f6a8ea7a751b632f68c19ff76420745a936ef42 \
+    --include "$MODEL/*" "vae/$VAE/*" --local-dir "$WEIGHTS"
+export LORA="$WEIGHTS/$MODEL/lora_weights_step_${STEP}.safetensors"
+export DUAL="$WEIGHTS/$MODEL/dual_branch_modules_step_${STEP}.safetensors"
+export LIDAR_VAE="$WEIGHTS/vae/$VAE"
+```
+
+Keep the VAE configuration, weights and circular-padding marker together. Wan uses the original Wan2.1-T2V-1.3B checkpoint layout. The LTX model loader resolves the pretrained LTX components by version.
 
 ## Prepare nuScenes and train
 
