@@ -39,7 +39,7 @@ python LTX-Video-Trainer/scripts/train_distributed.py configs/pai-cooldown.yaml 
 
 ## Generation
 
-Install JoLI and prepare a trajectory CSV. `--model` selects the bundled camera rig and LiDAR calibration. [Installation](REPRODUCTION.md#install) · [Input format](GENERATION.md#trajectory)
+Install JoLI and prepare a trajectory CSV. Select the model with `--model`. [Installation](REPRODUCTION.md#install) · [Input format](GENERATION.md#trajectory)
 
 ```bash
 python recipes/generate.py --model ltx --image front.jpg --trajectory drive.csv \
