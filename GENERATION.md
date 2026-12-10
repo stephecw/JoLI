@@ -44,11 +44,11 @@ The output directory contains `custom_clip000_generated.mp4` and `custom_clip000
 
 ## Camera calibration
 
-Build the nuScenes LiDAR tables with `python recipes/build_nuscenes_calibration.py lut --raw "$RAW"` for models using nuScenes beam geometry. Build the [default six-camera rig from nuScenes scene-0003](REPRODUCTION.md#reconstruct-the-nuscenes-camera-rig), or pass your own calibration with `--rig calibration.json`. The JSON contains a `cameras` object keyed by view, each with `src_hw`, `cam_intrinsics` and `T_ego_cam`, plus the top-level `T_ego_lidar` transform.
+JoLI-LTX, JoLI-Wan and JoLI-MV use the nuScenes scene-0003 rig and 32-beam LiDAR. JoLI-PAI uses the rectified front camera and native 128-beam LiDAR from the PhysicalAI training reference clip `ncore-pai_6a487068-b63b-483f-b3d9-6219ea2ae66a_clip001`. Both rigs and their beam tables ship with JoLI.
+
+To override the mounting geometry and camera intrinsics, pass `--rig calibration.json`. The model still selects its beam table. The JSON contains a `cameras` object keyed by view, each with `src_hw`, `cam_intrinsics` and `T_ego_cam`, plus the top-level `T_ego_lidar` transform.
 
 - Give pinhole intrinsics at the calibration resolution. `src_hw` lists height, then width.
 - Supply undistorted images covering the calibrated field of view. JoLI resizes the full image to 768 × 448.
 - Give camera-to-ego transforms with translations in metres. Camera axes point right, down and forward.
-- For PAI, the 128-beam virtual LiDAR uses the supplied mounting position, pitch and roll.
-
-For JoLI-PAI, [build the PhysicalAI LiDAR calibration](REPRODUCTION.md#physicalai-lidar-calibration) before generation.
+- With a custom rig, the PAI 128-beam virtual LiDAR uses the supplied mounting position, pitch and roll.

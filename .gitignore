@@ -32,10 +32,7 @@ metrics/
 # Local dataset-derived evaluation files and sensor calibration.
 /joli_pipeline/data/turning100/waymo/
 /joli_pipeline/data/waymo*.json
-/joli_pipeline/src/physicalai_lidar_ring_lut.npz
 
-/joli_pipeline/data/example_rig.json
 /joli_pipeline/data/opendv5000_captions.json
 /joli_pipeline/data/turning100/nuscenes/camera.json.gz
 /joli_pipeline/data/turning100/nuscenes/lidar.json.gz
-/joli_pipeline/src/nuscenes_lidar_ring_lut*.npz

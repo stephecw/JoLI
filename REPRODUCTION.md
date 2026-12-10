@@ -36,7 +36,6 @@ Set `RAW` to the nuScenes v1.0-trainval root, including the camera and LiDAR swe
 
 ```bash
 S=joli_pipeline/scripts
-python recipes/build_nuscenes_calibration.py lut --raw "$RAW"
 python "$S/extract_nuscenes_clips.py" --dataroot "$RAW" --output_dir "$CLIPS"
 for sensor in cameras lidar traj; do
     python "$S/extract_nuscenes_${sensor}.py" --dataroot "$RAW" --clips_dir "$CLIPS" --output_dir "$CLIPS"
@@ -183,7 +182,7 @@ For LiDAR distribution and temporal consistency, follow the [MMD, JSD, CTC and T
 
 ## PhysicalAI LiDAR calibration
 
-For JoLI-PAI and any recipe using its 128-beam geometry, build the local table
+JoLI includes the PhysicalAI 128-beam table. To reproduce it, run the following command
 in the PhysicalAI preprocessing environment. Use a clip UUID from your licensed
 PhysicalAI-AV copy with its entry in `clip_index.parquet` and the matching
 LiDAR intrinsics calibration parquet. Only the index and calibration are read.
@@ -194,7 +193,7 @@ The recipe writes the table to the path used by training and generation.
 
 ## Reconstruct the nuScenes camera rig
 
-After the front-camera and LiDAR preparation above, point `RING` at a local
+JoLI includes the nuScenes rig and both beam tables. To reproduce the tables, run `python recipes/build_nuscenes_calibration.py lut --raw "$RAW"`. To reproduce the rig after the front-camera and LiDAR preparation above, point `RING` at a local
 output directory. If you already have the six validation camera manifests,
 only the final command is needed. The custom-input generation recipe reads
 the resulting scene-0003 rig from `joli_pipeline/data/example_rig.json`.

@@ -46,7 +46,8 @@ def transform(value):
 
 def write_inputs(args, val):
     poses = trajectory(args.trajectory)
-    rig = json.loads(args.rig.read_text())
+    default_rig = "physicalai_rig.json" if args.model == "pai" else "example_rig.json"
+    rig = json.loads((args.rig or PIPE / "data" / default_rig).read_text())
     base = dict(scene_name="custom", clip_idx=0, num_frames=57, T_ego0_ego=poses)
     lidar = dict(base, T_ego_lidar=transform(rig["T_ego_lidar"]))
     cameras, videos = [], []
@@ -110,6 +111,8 @@ def generate(args, work):
                     "--rgb_out_subdir", "ray_geom_rgb_wan_768x448", "--lidar_out_subdir", "ray_geom_lidar_wan"]
     if args.model == "pai":
         geometry += ["--ring_lut", PIPE / "src/physicalai_lidar_ring_lut.npz"]
+    elif args.model == "ltx":
+        geometry += ["--ring_lut", PIPE / "src/nuscenes_lidar_ring_lut_legacy.npz"]
     run(SCRIPTS / "precompute_ray_geom.py", "--splits", "val", "--clips_dir", work, *geometry)
     out = work / "generated"
     cmd = ["bash", ROOT / "recipes" / ("generate_wan.sh" if wan else "generate_ltx.sh"),
@@ -118,7 +121,7 @@ def generate(args, work):
         cmd.append(args.wan_base)
     if args.model == "mv":
         cmd += ["--num_cameras", "6", "--rgb_inter_cam_time_radius", "1"]
-    if args.model == "pai":
+    if args.model == "pai" and args.rig is not None:
         cmd += ["--sensor_geometry", "nuscenes"]
     subprocess.run(list(map(str, cmd + ["--no_psnr_ssim", "--seed", args.seed])), check=True)
     views = [f"{STEM}_{c}" for c in CAMERAS] if args.model == "mv" else [STEM]
@@ -134,7 +137,7 @@ def main():
     p.add_argument("--image", type=Path, nargs="+", required=True, help="MV order: " + ", ".join(CAMERAS))
     p.add_argument("--trajectory", type=Path, required=True)
     p.add_argument("--prompt", required=True)
-    p.add_argument("--rig", type=Path, default=PIPE / "data/example_rig.json")
+    p.add_argument("--rig", type=Path, help="Override the model’s bundled camera and LiDAR mounting calibration")
     for option in ("lora", "dual", "lidar-vae", "output"):
         p.add_argument("--" + option, type=Path, required=True)
     p.add_argument("--wan-base", type=Path)
@@ -146,7 +149,10 @@ def main():
         p.error("Supply a nonempty prompt and, for Wan, --wan-base")
     if a.output.exists():
         p.error("Choose a new output directory")
-    for path in [*a.image, a.trajectory, a.rig, a.lora, a.dual]:
+    inputs = [*a.image, a.trajectory, a.lora, a.dual]
+    if a.rig is not None:
+        inputs.append(a.rig)
+    for path in inputs:
         if not path.is_file():
             p.error(f"Missing input file {path}")
     if not a.lidar_vae.is_dir() or (a.model == "wan" and not a.wan_base.is_dir()):
