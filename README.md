@@ -70,7 +70,3 @@ Obtain data from [nuScenes](https://www.nuscenes.org/nuscenes),
 [OpenDV-YouTube](https://github.com/OpenDriveLab/OpenDV),
 [Waymo](https://waymo.com/open/), or
 [NVIDIA PhysicalAI-AV](https://huggingface.co/datasets/nvidia/PhysicalAI-Autonomous-Vehicles).
-
-## Disclaimer
-
-The code and any accompanying files are provided "AS IS", without warranties or conditions of any kind, express or implied, including without limitation any warranties of merchantability, fitness for a particular purpose, accuracy, or non-infringement, as set out in Sections 7 and 8 of the Apache License 2.0. To the maximum extent permitted by applicable law, Valeo and the contributors shall not be liable for any direct, indirect, incidental, special or consequential damages arising from the use of, or the inability to use, this repository.
