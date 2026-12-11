@@ -1,4 +1,4 @@
-# JoLI: Boosting Driving World Models with LiDAR Supervision
+<h1 align="center">JoLI: Boosting Driving World Models with LiDAR Supervision</h1>
 
 [![Paper](https://img.shields.io/badge/Paper-arXiv-B31B1B?logo=arxiv)](https://arxiv.org/abs/2612.17126)
 [![Models](https://img.shields.io/badge/HuggingFace-Models-orange?logo=huggingface)](https://huggingface.co/stephecw/JoLI)
