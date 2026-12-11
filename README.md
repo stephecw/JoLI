@@ -16,9 +16,13 @@ JoLI takes an initial camera image and a planned driving trajectory and generate
 - [Acknowledgements](#acknowledgements)
 - [Citation](#citation)
 
-![JoLI camera and LiDAR generation architecture](assets/teaser.png)
+<p align="center">
+  <img src="assets/teaser.png" width="720" alt="JoLI camera and LiDAR generation architecture">
+</p>
 
-![JoLI-PAI RGB and LiDAR generation on nuScenes scene 0099](assets/joli-pai-scene-0099.gif)
+<p align="center">
+  <img src="assets/joli-pai-opendv.gif" width="720" alt="JoLI-PAI generates RGB video and LiDAR on OpenDV clip 10388">
+</p>
 
 ## Installation
 
@@ -37,12 +41,12 @@ For distributed training, also run `python -m pip install deepspeed==0.16.2`. [F
 
 ### Model weights
 
-| Model | Training data | Camera views |
-| --- | --- | --- |
-| [JoLI-LTX](https://huggingface.co/stephecw/JoLI/tree/main/ltx) | nuScenes | Front |
-| [JoLI-MV](https://huggingface.co/stephecw/JoLI/tree/main/mv) | nuScenes | Six |
-| [JoLI-Wan](https://huggingface.co/stephecw/JoLI/tree/main/wan) | nuScenes | Front |
-| [JoLI-PAI](https://huggingface.co/stephecw/JoLI/tree/main/pai) | PhysicalAI and NCore | Front |
+| Model | Training data | Camera views | Link |
+| --- | --- | --- | --- |
+| JoLI-LTX | nuScenes | Front | [Hugging Face](https://huggingface.co/stephecw/JoLI/tree/main/ltx) |
+| JoLI-MV | nuScenes | Six | [Hugging Face](https://huggingface.co/stephecw/JoLI/tree/main/mv) |
+| JoLI-Wan | nuScenes | Front | [Hugging Face](https://huggingface.co/stephecw/JoLI/tree/main/wan) |
+| JoLI-PAI | PhysicalAI and NCore | Front | [Hugging Face](https://huggingface.co/stephecw/JoLI/tree/main/pai) |
 
 Download the checkpoint and matching LiDAR VAE for your variant, then set `LORA`, `DUAL` and `LIDAR_VAE`. The weights currently require a Hugging Face account with read access. [Download instructions](REPRODUCTION.md#model-weights)
 
