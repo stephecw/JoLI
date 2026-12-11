@@ -1,21 +1,62 @@
 # JoLI: Boosting Driving World Models with LiDAR Supervision
 
-## Abstract
+[![Paper](https://img.shields.io/badge/Paper-arXiv-B31B1B?logo=arxiv)](https://arxiv.org/abs/2612.17126)
+[![Models](https://img.shields.io/badge/HuggingFace-Models-orange?logo=huggingface)](https://huggingface.co/stephecw/JoLI)
 
-Driving world models have made significant progress in generating realistic future frames conditioned on ego vehicle actions. Effective approaches rely on image-derived geometric supervision, however, overlook accurate 360° LiDAR measurements available in many autonomous driving settings. We introduce JoLI, to the best of our knowledge, the first open driving world model that jointly generates RGB videos and LiDAR range images. Our dual-stream architecture uses ray-based cross-modal attention to leverage LiDAR measurements for improved video generation, without requiring LiDAR observations at inference. We further propose trajectory-aligned AdaLN with raxel-based conditioning for spatially explicit motion guidance and a ray-local coordinate system for cross-modal geometric alignment. Extensive experiments show state-of-the-art video quality and trajectory adherence on nuScenes, achieving an FVD of 59 and reducing mean ADE by 43% compared with the strongest competing baseline. Our method also demonstrates strong zero-shot generalization across driving datasets, and competitive LiDAR generation.
+JoLI takes an initial camera image and a planned driving trajectory and generates an RGB video together with a sequence of 360° LiDAR scans. This repository provides checkpoints and code to generate driving scenes, train the four JoLI variants and reproduce the paper’s evaluations.
 
-![Camera and LiDAR predictions from JoLI](assets/teaser.png)
+## Table of contents
+
+- [Installation](#installation)
+- [Generation](#generation)
+  - [Model weights](#model-weights)
+- [Training](#training)
+- [Evaluation](#evaluation)
+- [License and datasets](#license-and-datasets)
+- [Acknowledgements](#acknowledgements)
+- [Citation](#citation)
+
+![JoLI camera and LiDAR generation architecture](assets/teaser.png)
+
+![JoLI-PAI RGB and LiDAR generation on nuScenes scene 0099](assets/joli-pai-scene-0099.gif)
+
+## Installation
+
+From the repository root, create a Python 3.10 environment. Generation and training require FFmpeg on the executable path and a CUDA-enabled PyTorch build.
+
+```bash
+python3.10 -m venv .venv
+source .venv/bin/activate
+python recipes/prepare_trainer.py
+python -m pip install -r requirements.txt
+```
+
+For distributed training, also run `python -m pip install deepspeed==0.16.2`. [Full installation instructions](REPRODUCTION.md#install)
+
+## Generation
+
+### Model weights
 
 | Model | Training data | Camera views |
 | --- | --- | --- |
-| JoLI-LTX | nuScenes | Front |
-| JoLI-MV | nuScenes | Six |
-| JoLI-Wan | nuScenes | Front |
-| JoLI-PAI | PhysicalAI and NCore | Front |
+| [JoLI-LTX](https://huggingface.co/stephecw/JoLI/tree/main/ltx) | nuScenes | Front |
+| [JoLI-MV](https://huggingface.co/stephecw/JoLI/tree/main/mv) | nuScenes | Six |
+| [JoLI-Wan](https://huggingface.co/stephecw/JoLI/tree/main/wan) | nuScenes | Front |
+| [JoLI-PAI](https://huggingface.co/stephecw/JoLI/tree/main/pai) | PhysicalAI and NCore | Front |
 
-## Model weights
+Download the checkpoint and matching LiDAR VAE for your variant, then set `LORA`, `DUAL` and `LIDAR_VAE`. The weights currently require a Hugging Face account with read access. [Download instructions](REPRODUCTION.md#model-weights)
 
-The four JoLI checkpoints and their LiDAR VAEs are hosted on [Hugging Face](https://huggingface.co/stephecw/JoLI). The model repository is currently private. See the [download instructions](REPRODUCTION.md#model-weights) to load a specific variant.
+### Generate a clip
+
+Prepare a trajectory CSV with 57 poses at 12 Hz. This example uses a front camera image and the JoLI-LTX checkpoint. [Trajectory format](GENERATION.md#trajectory)
+
+```bash
+python recipes/generate.py --model ltx --image front.jpg --trajectory drive.csv \
+    --prompt "The vehicle drives straight down a tree-lined street." \
+    --lora "$LORA" --dual "$DUAL" --lidar-vae "$LIDAR_VAE" --output outputs/my-drive
+```
+
+[Generate the paper results on nuScenes, Waymo and OpenDV](PAPER_GENERATION.md).
 
 ## Training
 
@@ -36,18 +77,6 @@ python LTX-Video-Trainer/scripts/train_distributed.py configs/wan-high.yaml --nu
 python LTX-Video-Trainer/scripts/train_distributed.py configs/pai-150k.yaml --num_processes 8
 python LTX-Video-Trainer/scripts/train_distributed.py configs/pai-cooldown.yaml --num_processes 8
 ```
-
-## Generation
-
-Install JoLI and prepare a trajectory CSV. Select the model with `--model`. [Installation](REPRODUCTION.md#install) · [Input format](GENERATION.md#trajectory)
-
-```bash
-python recipes/generate.py --model ltx --image front.jpg --trajectory drive.csv \
-    --prompt "The vehicle drives straight down a tree-lined street." \
-    --lora "$LORA" --dual "$DUAL" --lidar-vae "$LIDAR_VAE" --output outputs/my-drive
-```
-
-[Generate the paper results on nuScenes, Waymo and OpenDV](PAPER_GENERATION.md).
 
 ## Evaluation
 
@@ -70,3 +99,21 @@ Obtain data from [nuScenes](https://www.nuscenes.org/nuscenes),
 [OpenDV-YouTube](https://github.com/OpenDriveLab/OpenDV),
 [Waymo](https://waymo.com/open/), or
 [NVIDIA PhysicalAI-AV](https://huggingface.co/datasets/nvidia/PhysicalAI-Autonomous-Vehicles).
+
+## Acknowledgements
+
+We thank IT4Innovations for providing computing time on the Karolina supercomputer through allocations EU2026D03-085 and EU2026D07-049.
+
+## Citation
+
+```bibtex
+@misc{way2026boostingdrivingworldmodels,
+      title={Boosting Driving World Models with LiDAR Supervision},
+      author={Stéphane Eilles-Chan Way and Nicolas Sereyjol-Garros and Renaud Marlet and Nermin Samet and Victor Besnier},
+      year={2026},
+      eprint={2612.17126},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2612.17126},
+}
+```
