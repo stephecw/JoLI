@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-labelledby="titre">
+  <title id="titre">Miroir argenté et étincelles dorées</title>
+  <g transform="rotate(32 14 14)">
+    <path d="M14 20v11" fill="none" stroke="#626879" stroke-width="4.6" stroke-linecap="round"/>
+    <ellipse cx="14" cy="13" rx="8.3" ry="10" fill="#dbe3ef" stroke="#626879" stroke-width="2.7"/>
+    <path d="m10.5 14 4.2-6.7" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/>
+  </g>
+  <path transform="translate(25 7.15) scale(1.15) translate(-25 -7.15)" d="M25 1q.9 5.2 5.7 6.1Q26 8 25 13.3q-1-5.2-5.7-6.2Q24 6.2 25 1Z" fill="#d89a19"/>
+  <path transform="translate(27.3 17.5) scale(1.15) translate(-27.3 -17.5)" d="M27.3 14q.7 2.8 3.4 3.5-2.7.7-3.4 3.5-.7-2.8-3.4-3.5 2.7-.7 3.4-3.5Z" fill="#e8b249"/>
+  <path transform="translate(5 5.4) scale(1.15) translate(-5 -5.4)" d="M5 2q.6 2.8 3 3.4Q5.6 6 5 8.8 4.4 6 2 5.4 4.4 4.8 5 2Z" fill="#dfa52c"/>
+  <path transform="translate(20.7 26.8) scale(1.15) translate(-20.7 -26.8)" d="M20.7 24q.5 2.3 2.6 2.8-2.1.5-2.6 2.8-.5-2.3-2.6-2.8 2.1-.5 2.6-2.8Z" fill="#dfa52c"/>
+</svg>
