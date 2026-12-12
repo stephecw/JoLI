@@ -121,3 +121,24 @@ dialog{background:var(--paper);color:var(--ink);padding:0;border:0;border-radius
  .bench-group:has(input[value="2"]:checked) [data-panel="2"],
  .bench-group:has(input[value="3"]:checked) [data-panel="3"]{display:block}
 }
+
+.method-animation{grid-column:1/-1;width:min(100%,800px);min-width:0;margin:6px auto 0}
+.method-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.method-controls button{border:1px solid var(--rule);border-radius:20px;padding:6px 12px;background:var(--paper)}
+.method-controls button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:white}
+.method-controls #play{margin-left:auto}
+.method-animation .paper-panel{background:#eff3eb;color:#263750;padding-bottom:8px;border-radius:9px}
+.method-animation .paper-scroll{overflow-x:auto}
+.method-animation svg{display:block;width:100%;min-width:625px}
+.method-animation .figure-title{font:30px Georgia,serif;fill:#263750}
+.method-animation .module{font:25px Georgia,serif}
+.method-animation .piclabel,.method-animation .paper-label{font:16px system-ui;fill:#263750}
+.method-animation .annotation{font:15px system-ui;fill:#496751}
+.method-animation #lidarInputNote{font:16px system-ui;fill:#227a54}
+.method-animation #desc{min-height:3em;margin:0 3%;padding-top:10px;border-top:1px solid #d5ded3;color:#263750;max-width:none}
+.method-animation video{width:100%;height:100%;object-fit:contain}
+.method-animation .off .laser,.method-animation .off .cross{opacity:.13}
+.method-animation .training .decoder{opacity:0}
+.method-animation [hidden]{display:none}
+.method-animation .progress{height:3px;background:#dce4d9}
+.method-animation .bar{height:100%;width:0;background:#43875b}

@@ -6,8 +6,9 @@
   <meta name="description" content="JoLI generates driving video and 360° LiDAR scans from an initial camera image and a planned trajectory.">
   <link rel="icon" href="favicon.svg?v=miroir-or4" type="image/svg+xml">
   <title>JoLI · Boosting Driving World Models with LiDAR Supervision</title>
-  <link rel="stylesheet" href="edition.css?v=bench2">
+  <link rel="stylesheet" href="edition.css?v=method3">
 <script defer src="players.js?v=lanecloud1"></script>
+  <script defer src="method.js"></script>
   <script defer src="cloud.js?v=drive3"></script>
 </head>
 <body>
@@ -27,7 +28,112 @@
   </div>
 </figure>
 <section id="method" class="method"><div class="section-copy"><h2>How JoLI works</h2><p>One stream denoises video latents and the other denoises LiDAR latents. At each block, ray-based attention lets the camera and LiDAR tokens exchange information using their viewing directions. Trajectory-aligned AdaLN supplies a scale, a shift and a gate at each RGB token.</p></div>
-<figure class="paper-motion"><video data-src="media/stream-exchange-hd" aria-label="Animated diagram of RGB and LiDAR streams exchanging features" muted loop playsinline controls preload="none"></video></figure></section>
+<div class="method-animation">
+<div class="method-controls" role="group" aria-label="Animation stages">
+<button data-i="0">Training</button>
+<button data-i="1">Joint generation</button>
+<button data-i="2">LiDAR-off</button>
+<button id="play">Pause</button>
+</div>
+<div class="paper-panel">
+<div class="paper-scroll" tabindex="0" aria-label="Animated method figure">
+<svg class="paper-diagram" viewBox="0 0 1000 380" role="img" aria-labelledby="heading">
+<defs>
+<marker id="blueArrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto">
+<path d="M0 0 8 4 0 8Z" fill="#3458a8"/>
+</marker>
+<marker id="greenArrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto">
+<path d="M0 0 8 4 0 8Z" fill="#227a54"/>
+</marker>
+</defs>
+<text id="heading" x="30" y="46" class="figure-title">
+</text>
+<g class="board">
+<image x="18" y="78" width="147" height="82" href="media/method/initial.jpg"/>
+<text class="piclabel" x="93" y="181" text-anchor="middle">Initial image</text>
+<image x="45" y="199" width="96" height="76" href="media/method/trajectory.svg"/>
+<text class="piclabel" x="93" y="296" text-anchor="middle">Planned trajectory</text>
+<path d="M151 235 Q177 235 177 196 V177 Q177 161 191 161 H207 Q220 161 220 148" fill="none" stroke="#ae6427" stroke-width="1.7"/>
+<text class="annotation" x="161" y="320">Trajectory-aligned AdaLN</text>
+<g>
+<rect x="208" y="86" width="211" height="62" rx="8" fill="#edf0fc" stroke="#3458a8" stroke-width="1.8"/>
+<text class="module" x="313.5" y="125" fill="#3458a8" text-anchor="middle">RGB stream</text>
+</g>
+<g class="decoder">
+<rect x="551" y="86" width="153" height="62" rx="8" fill="#edf0fc" stroke="#3458a8" stroke-width="1.8"/>
+<text class="module" x="627.5" y="125" fill="#3458a8" text-anchor="middle">Decoder</text>
+</g>
+<g class="signal">
+<path d="M420 117L545 117" fill="none" stroke="#3458a8" stroke-width="2.6" marker-end="url(#blueArrow)"/>
+<circle r="4.3" fill="#3458a8"/>
+</g>
+<g class="signal">
+<path d="M706 117L795 117" fill="none" stroke="#3458a8" stroke-width="2.6" marker-end="url(#blueArrow)"/>
+<circle r="4.3" fill="#3458a8"/>
+</g>
+<g class="laser">
+<rect x="208" y="219" width="211" height="62" rx="8" fill="#eaf6ed" stroke="#227a54" stroke-width="1.8"/>
+<text class="module" x="313.5" y="258" fill="#227a54" text-anchor="middle">LiDAR stream</text>
+</g>
+<g class="decoder laser">
+<rect x="551" y="219" width="153" height="62" rx="8" fill="#eaf6ed" stroke="#227a54" stroke-width="1.8"/>
+<text class="module" x="627.5" y="258" fill="#227a54" text-anchor="middle">Decoder</text>
+</g>
+<g class="signal laser">
+<path d="M420 250L545 250" fill="none" stroke="#227a54" stroke-width="2.6" marker-end="url(#greenArrow)"/>
+<circle r="4.3" fill="#227a54"/>
+</g>
+<g class="signal laser">
+<path d="M706 250L795 250" fill="none" stroke="#227a54" stroke-width="2.6" marker-end="url(#greenArrow)"/>
+<circle r="4.3" fill="#227a54"/>
+</g>
+<g class="signal">
+<path d="M164 117L203 117" fill="none" stroke="#3458a8" stroke-width="2.6" marker-end="url(#blueArrow)"/>
+<circle r="4.3" fill="#3458a8"/>
+</g>
+<g class="cross">
+<g id="rgbToLidar">
+<path d="M282 150L282 216" fill="none" stroke="#3458a8" stroke-width="2.6" marker-end="url(#blueArrow)"/>
+<circle r="4.3" fill="#3458a8"/>
+</g>
+<g id="lidarToRgb">
+<path d="M317 217L317 150" fill="none" stroke="#227a54" stroke-width="2.6" marker-end="url(#greenArrow)"/>
+<circle r="4.3" fill="#227a54"/>
+</g>
+<text class="paper-label" x="333" y="189">Ray-based interaction</text>
+</g>
+<g id="cam">
+<foreignObject x="806" y="75" width="158" height="92">
+<video xmlns="http://www.w3.org/1999/xhtml" id="rgb"  muted="" playsinline="">
+</video>
+</foreignObject>
+<text class="piclabel" x="885.0" y="184" text-anchor="middle">RGB frames</text>
+</g>
+<g id="cloud">
+<foreignObject x="800" y="202" width="170" height="95">
+<video xmlns="http://www.w3.org/1999/xhtml" id="lid" src="media/method/lidar.webm" preload="none" muted="" playsinline="">
+</video>
+</foreignObject>
+<text class="piclabel" x="885.0" y="314" text-anchor="middle">LiDAR point cloud</text>
+</g>
+<g id="targets">
+<path d="M545 117H706" stroke="#3458a8" stroke-width="2.6"/>
+<path d="M545 250H706" stroke="#227a54" stroke-width="2.6"/>
+<text class="module" x="814" y="125" fill="#3458a8">RGB loss</text>
+<text class="module" x="814" y="259" fill="#227a54">LiDAR loss</text>
+</g>
+<text id="lidarInputNote" class="annotation" x="208" y="351">No LiDAR input required</text>
+</g>
+</svg>
+</div>
+<p id="desc">
+</p>
+</div>
+<div class="progress">
+<div class="bar">
+</div>
+</div>
+</div></section>
 <section id="comparison"><h2>RGB-only baseline vs. JoLI</h2><p>The recorded drive is on the left. Drag the divider across the prediction to compare both models at the same instant.</p>
 <article class="scene-card" data-scene="scene-0018_clip008"><div class="scene-player"><div class="compare"><div class="panel"><div class="crop ground"><video muted loop playsinline aria-label="Recorded reference"></video></div><span class="tag">Ground truth</span></div>
  <div class="panel wipe"><div class="crop joint"><video muted loop playsinline aria-label="JoLI prediction"></video></div><div class="crop baseline"><video muted loop playsinline aria-label="RGB-only prediction"></video></div>
