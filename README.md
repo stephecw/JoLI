@@ -1,8 +1,10 @@
 <h1 align="center">JoLI: Boosting Driving World Models with LiDAR Supervision</h1>
 
-[![Paper](https://img.shields.io/badge/Paper-arXiv-B31B1B?logo=arxiv)](https://arxiv.org/abs/2612.17126)
-[![Project Page](https://img.shields.io/badge/Project-Page-217050)](https://valeoai.github.io/JoLI/)
-[![Models](https://img.shields.io/badge/HuggingFace-Models-orange?logo=huggingface)](https://huggingface.co/stephecw/JoLI)
+<p align="center">
+  <a href="https://arxiv.org/abs/2612.17126"><img src="https://img.shields.io/badge/Paper-arXiv-B31B1B?logo=arxiv" alt="Paper"></a>
+  <a href="https://valeoai.github.io/JoLI/"><img src="https://img.shields.io/badge/Project-Page-217050" alt="Project Page"></a>
+  <a href="https://huggingface.co/stephecw/JoLI"><img src="https://img.shields.io/badge/HuggingFace-Models-orange?logo=huggingface" alt="Models"></a>
+</p>
 
 JoLI takes an initial camera image and a planned driving trajectory and generates an RGB video together with a sequence of 360° LiDAR scans. This repository provides checkpoints and code to generate driving scenes, train the four JoLI variants and reproduce the paper’s evaluations.
 
